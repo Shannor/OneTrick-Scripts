@@ -109,6 +109,7 @@ type ItemDefinition struct {
 	Inventory                  Inventory             `json:"inventory" firestore:"inventory"`
 	Stats                      ItemStats             `json:"stats" firestore:"stats"`
 	EquippingBlock             EquippingBlock        `json:"equippingBlock" firestore:"equippingBlock"`
+	Sockets                    *ItemSockets          `json:"sockets,omitempty" firestore:"sockets,omitempty"`
 	TranslationBlock           TranslationBlock      `json:"translationBlock" firestore:"translationBlock"`
 	Quality                    Quality               `json:"quality" firestore:"quality"`
 	InvestmentStats            []InvestmentStat      `json:"investmentStats" firestore:"investmentStats"`
@@ -173,6 +174,29 @@ type EquippingBlock struct {
 	UniqueLabelHash       int64  `json:"uniqueLabelHash" firestore:"uniqueLabelHash"`
 	EquipmentSlotTypeHash int64  `json:"equipmentSlotTypeHash" firestore:"equipmentSlotTypeHash"`
 	EquipableItemSetHash  *int64 `json:"equipableItemSetHash,omitempty" firestore:"equipableItemSetHash,omitempty"`
+}
+
+type ItemSockets struct {
+	IntrinsicSockets []ItemIntrinsicSocket `json:"intrinsicSockets,omitempty" firestore:"intrinsicSockets,omitempty"`
+	SocketEntries    []ItemSocketEntry     `json:"socketEntries,omitempty" firestore:"socketEntries,omitempty"`
+	SocketCategories []ItemSocketCategory  `json:"socketCategories,omitempty" firestore:"socketCategories,omitempty"`
+}
+
+type ItemIntrinsicSocket struct {
+	PlugItemHash   int64 `json:"plugItemHash" firestore:"plugItemHash"`
+	SocketTypeHash int64 `json:"socketTypeHash" firestore:"socketTypeHash"`
+	DefaultVisible *bool `json:"defaultVisible,omitempty" firestore:"defaultVisible,omitempty"`
+}
+
+type ItemSocketEntry struct {
+	SocketTypeHash        int64 `json:"socketTypeHash" firestore:"socketTypeHash"`
+	SingleInitialItemHash int64 `json:"singleInitialItemHash" firestore:"singleInitialItemHash"`
+	DefaultVisible        *bool `json:"defaultVisible,omitempty" firestore:"defaultVisible,omitempty"`
+}
+
+type ItemSocketCategory struct {
+	SocketCategoryHash int64 `json:"socketCategoryHash" firestore:"socketCategoryHash"`
+	SocketIndexes      []int `json:"socketIndexes,omitempty" firestore:"socketIndexes,omitempty"`
 }
 
 type EquipableItemSetDefinition struct {

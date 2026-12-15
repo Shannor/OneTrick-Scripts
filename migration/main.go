@@ -20,6 +20,7 @@ type Config struct {
 	taskNum    int64
 	attemptNum string
 	DryRun     bool
+	Force      bool
 }
 
 func SetBaseUrl(value *string) string {
@@ -40,11 +41,16 @@ func configFromEnv() (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
+	force, err := stringToInt(os.Getenv("FORCE_MIGRATION"))
+	if err != nil {
+		return Config{}, err
+	}
 
 	config := Config{
 		taskNum:    taskNum,
 		attemptNum: attemptNum,
 		DryRun:     dryRun == 1,
+		Force:      force == 1,
 	}
 
 	fs := flag.NewFlagSet("migration", flag.ContinueOnError)
@@ -52,15 +58,20 @@ func configFromEnv() (Config, error) {
 
 	var (
 		dryRunFlag  bool
+		forceFlag   bool
 		taskNumFlag int64
 	)
 	fs.BoolVar(&dryRunFlag, "dry-run", false, "Run without performing any writes")
+	fs.BoolVar(&forceFlag, "force", false, "Run migration even if the manifest version matches Firestore")
 	fs.Int64Var(&taskNumFlag, "task-index", -1, "Override CLOUD_RUN_TASK_INDEX (0-14)")
 
 	_ = fs.Parse(os.Args[1:])
 
 	if dryRunFlag {
 		config.DryRun = true
+	}
+	if forceFlag {
+		config.Force = true
 	}
 	if taskNumFlag >= 0 {
 		config.taskNum = taskNumFlag
@@ -117,6 +128,7 @@ func runMigration(ctx context.Context) error {
 		"taskIndex":   config.taskNum,
 		"taskAttempt": config.attemptNum,
 		"dryRun":      config.DryRun,
+		"force":       config.Force,
 		"projectId":   projectID,
 	})
 
@@ -180,8 +192,9 @@ func runMigration(ctx context.Context) error {
 	clog.WithGroupFields(ctx, "migration", clog.Fields{
 		"toVersion": version,
 		"upToDate":  version == currentVersion,
+		"forced":    config.Force,
 	})
-	if version == currentVersion {
+	if version == currentVersion && !config.Force {
 		upToDate = true
 		return nil
 	}
